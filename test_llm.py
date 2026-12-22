@@ -1,48 +1,47 @@
+import argparse
+import sys
+
 from studybuddy.llm import get_llm
+from studybuddy.prompts import SYSTEM_PROMPTS
+
+
+QUESTION = "What is an AI Agent?"
 
 
 def main() -> None:
-    question = "Explain what an LLM is in 3 short lines."
-    patient_teacher = "You are a patient teacher for absolute beginners."
+    parser = argparse.ArgumentParser(
+        description="Compare StudyBuddy system prompts and model temperatures."
+    )
+    parser.add_argument(
+        "--provider",
+        choices=("groq", "openai", "both"),
+        default="groq",
+        help="Provider to use (default: groq). 'both' requires both API keys.",
+    )
+    args = parser.parse_args()
+    providers = ("groq", "openai") if args.provider == "both" else (args.provider,)
 
-    # First verify that the API connection works.
-    llm = get_llm(temperature=0.3)
-    response = llm.invoke([
-        ("system", patient_teacher),
-        ("human", question),
-    ])
-    print("\n=== FIRST LLM CALL ===")
-    print(response.content)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-    # Day 2 experiment: same question, three different system messages.
-    system_messages = {
-        "Patient teacher": patient_teacher,
-        "Strict examiner": (
-            "You are a strict examiner. Be precise, concise, and technically accurate."
-        ),
-        "Cricket friend": (
-            "You are a friendly teacher who explains everything using cricket examples."
-        ),
-    }
-
-    print("\n=== SYSTEM MESSAGE EXPERIMENT (temperature=0.3) ===")
-    for label, system_message in system_messages.items():
-        result = get_llm(temperature=0.3).invoke([
-            ("system", system_message),
-            ("human", question),
-        ])
-        print(f"\n--- {label} ---")
-        print(result.content)
-
-    # Temperature experiment using the same prompt.
-    print("\n=== TEMPERATURE EXPERIMENT ===")
-    for temperature in (0, 1):
-        result = get_llm(temperature=temperature).invoke([
-            ("system", "You are a helpful AI teacher."),
-            ("human", question),
-        ])
-        print(f"\n--- temperature={temperature} ---")
-        print(result.content)
+    for provider in providers:
+        for prompt_name, system_prompt in SYSTEM_PROMPTS.items():
+            for temperature in (0, 1):
+                response = get_llm(
+                    temperature=temperature, provider=provider
+                ).invoke([
+                    ("system", system_prompt),
+                    ("human", QUESTION),
+                ])
+                print(
+                    f"\n{'=' * 60}\n"
+                    f"PROVIDER: {provider}\n"
+                    f"PROMPT: {prompt_name}\n"
+                    f"TEMPERATURE: {temperature}\n"
+                    f"QUESTION: {QUESTION}\n"
+                    f"{'=' * 60}"
+                )
+                print(response.content)
 
 
 if __name__ == "__main__":
