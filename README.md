@@ -52,7 +52,7 @@ The knowledge base includes topics such as:
 - Git & GitHub
 - LangChain
 - LangGraph
-- Groq / OpenAI APIs, Ollama
+- NVIDIA API Catalog, Groq / OpenAI APIs, Ollama
 - ChromaDB / FAISS
 - Streamlit
 

@@ -8,7 +8,7 @@ from langchain_ollama import ChatOllama
 
 load_dotenv()
 
-Provider = Literal["groq", "openai", "ollama"]
+Provider = Literal["groq", "openai", "ollama", "nvidia"]
 ChatModel = Union[ChatGroq, ChatOpenAI, ChatOllama]
 
 
@@ -59,7 +59,30 @@ def get_llm(
             reasoning=False,
         )
 
+    if selected_provider == "nvidia":
+        api_key = os.getenv("NVIDIA_API_KEY")
+        if not api_key:
+            raise ValueError(
+                "NVIDIA_API_KEY is missing. Add it to the .env file in the project root."
+            )
+
+        model_name = model or os.getenv("DEFAULT_MODEL") or os.getenv("MODEL_MEDIUM")
+        if not model_name:
+            raise ValueError(
+                "DEFAULT_MODEL or MODEL_MEDIUM must name an NVIDIA API Catalog model."
+            )
+
+        return ChatOpenAI(
+            model=model_name,
+            api_key=api_key,
+            base_url=os.getenv("NVIDIA_BASE_URL")
+            or "https://integrate.api.nvidia.com/v1",
+            temperature=temperature,
+            max_tokens=512,
+            extra_body={"chat_template_kwargs": {"enable_thinking": False}},
+        )
+
     raise ValueError(
         f"Unsupported LLM_PROVIDER: {selected_provider!r}. "
-        "Choose 'groq', 'ollama', or 'openai'."
+        "Choose 'groq', 'ollama', 'openai', or 'nvidia'."
     )

@@ -20,6 +20,12 @@ To also try the local model (this may be slow on CPU), run:
 python daily/day-03/compare.py --include-local
 ```
 
+To also compare the NVIDIA and OpenAI API models from `.env`, run:
+
+```powershell
+python daily/day-03/compare.py --include-local --include-cloud-extras
+```
+
 Use `--temperature 0` (or another value) to repeat the comparison at a different
 temperature. Quality ratings below are provisional assistant ratings; review
 the answers and adjust them to your own judgment.
@@ -28,19 +34,27 @@ the answers and adjust them to your own judgment.
 
 | Model | Prompt | Latency (seconds) | Quality (1–5) | Notes |
 |---|---|---:|---:|---|
-| Groq large (`openai/gpt-oss-120b`) | Patient Teacher | 1.98 | 4 | Clear and beginner-friendly; answer reached the 512-token cap. |
-| Groq large (`openai/gpt-oss-120b`) | Strict Examiner | 1.52 | 4 | Technically detailed; answer was cut off at the output limit. |
-| Groq large (`openai/gpt-oss-120b`) | Cricket Friend | 1.82 | 4 | Used several relevant cricket analogies; answer was cut off at the limit. |
-| Groq small (`allam-2-7b`) | Patient Teacher | 1.09 | 3 | Understandable, but added unnecessary self-awareness discussion. |
-| Groq small (`allam-2-7b`) | Strict Examiner | 0.96 | 3 | Correct general idea, but less concise and precise than requested. |
-| Groq small (`allam-2-7b`) | Cricket Friend | 0.91 | 4 | Strong cricket framing and accessible examples. |
+| Groq large (`openai/gpt-oss-120b`) | Patient Teacher | 1.41 | 4 | Clear explanation; output was cut off at the 512-token limit. |
+| Groq large (`openai/gpt-oss-120b`) | Strict Examiner | 1.19 | 4 | Detailed and technically focused; output was cut off. |
+| Groq large (`openai/gpt-oss-120b`) | Cricket Friend | 1.26 | 4 | Good cricket analogy; output was cut off. |
+| Groq small (`allam-2-7b`) | Patient Teacher | 0.69 | 3 | Understandable, but repetitive and generic. |
+| Groq small (`allam-2-7b`) | Strict Examiner | 0.50 | 3 | Mostly correct, but broad and less precise. |
+| Groq small (`allam-2-7b`) | Cricket Friend | 0.40 | 4 | Friendly cricket framing and useful examples. |
+| NVIDIA (`nvidia/nemotron-3.5-lightning-30b-a3b`) | Patient Teacher | 15.75 | 4 | Clear step-by-step explanation with examples. |
+| NVIDIA (`nvidia/nemotron-3.5-lightning-30b-a3b`) | Strict Examiner | 4.07 | 4 | Concise, structured, and technically relevant. |
+| NVIDIA (`nvidia/nemotron-3.5-lightning-30b-a3b`) | Cricket Friend | 9.42 | 3 | Relevant analogy, but output was cut off. |
+| OpenAI (`gpt-4o-mini`) | Patient Teacher | 7.68 | 4 | Beginner-friendly explanation and real-world examples. |
+| OpenAI (`gpt-4o-mini`) | Strict Examiner | 3.85 | 4 | Concise and technically clear. |
+| OpenAI (`gpt-4o-mini`) | Cricket Friend | 4.30 | 4 | Accessible cricket example and clear summary. |
+| Ollama (`qwen3.5:4b`) | Patient Teacher | 133.96 | 3 | Helpful examples, but output was cut off. |
+| Ollama (`qwen3.5:4b`) | Strict Examiner | 42.39 | 5 | Concise, accurate, and distinguishes agents from chatbots. |
+| Ollama (`qwen3.5:4b`) | Cricket Friend | 119.36 | 3 | Engaging analogy, but output was cut off. |
 
-The first local trial with `qwen3.5:4b` took 97–132 seconds per answer and
-returned empty visible content. Ollama reports thinking enabled by default;
-`get_llm()` now disables reasoning for chat output. A follow-up prompt returned
-visible content but still took 99.18 seconds. Since local inference remains
-slow on this laptop, the results table uses the task's two-cloud-model fallback.
-Add `--include-local` to try the local model again.
+All models received the same question and three system-prompt styles. NVIDIA's
+first run returned empty text because its default thinking mode used the
+512-token output budget. The NVIDIA rows above are from a rerun with thinking
+disabled; the other rows are from the initial sequential run. Quality scores
+are subjective, and the 512-token limit cut off some longer answers.
 
 ### Quality scale
 
@@ -90,9 +104,10 @@ Day 3 — Open vs. Closed Models
 
 I learned that open-weight models can be run or fine-tuned subject to their
 licenses, while closed models are generally accessed through a provider API.
-I built a comparison of the same three prompts on large and small Groq models,
-recording latency and subjective quality scores. My local Ollama model was too
-slow for this laptop, so I used the challenge's two-cloud-model fallback.
+I compared the same three prompt styles across large and small Groq, NVIDIA
+Nemotron, OpenAI, and my local Ollama model. Groq was fastest in this run;
+Ollama ran locally but was much slower. Quality scores are my subjective
+ratings, and some answers were cut off by the token limit.
 
 Repo: https://github.com/arifunsari/studybuddy-14days
 
