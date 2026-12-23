@@ -52,7 +52,7 @@ The knowledge base includes topics such as:
 - Git & GitHub
 - LangChain
 - LangGraph
-- OpenAI API
+- Groq / OpenAI APIs
 - ChromaDB / FAISS
 - Streamlit
 
@@ -64,6 +64,13 @@ The knowledge base includes topics such as:
 studybuddy-14days/
 │
 ├── README.md
+├── README_DAY02.md
+├── requirements.txt
+├── test_llm.py
+├── .env.example
+├── studybuddy/
+│   ├── llm.py
+│   └── prompts.py
 ├── daily/
 │   ├── day01.md
 │   ├── day02.md
@@ -74,8 +81,7 @@ studybuddy-14days/
 │   ├── Machine_Learning.pdf
 │   └── ...
 │
-├── app/
-└── requirements.txt
+└── .gitignore
 ```
 
 ---
