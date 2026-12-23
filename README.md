@@ -52,7 +52,7 @@ The knowledge base includes topics such as:
 - Git & GitHub
 - LangChain
 - LangGraph
-- Groq / OpenAI APIs
+- Groq / OpenAI APIs, Ollama
 - ChromaDB / FAISS
 - Streamlit
 
@@ -64,17 +64,22 @@ The knowledge base includes topics such as:
 studybuddy-14days/
 │
 ├── README.md
-├── README_DAY02.md
 ├── requirements.txt
-├── test_llm.py
 ├── .env.example
 ├── studybuddy/
 │   ├── llm.py
 │   └── prompts.py
 ├── daily/
-│   ├── day01.md
-│   ├── day02.md
-│   └── ...
+│   ├── day-01/
+│   │   └── day01.md
+│   ├── day-02/
+│   │   ├── day02.md
+│   │   ├── day02-follow-along.md
+│   │   └── test_llm.py
+│   ├── day-03/
+│   │   ├── day03.md
+│   │   └── compare.py
+│   └── day-04/ ... day-14/
 │
 ├── data/
 │   ├── AI_Basics.pdf
@@ -90,15 +95,23 @@ studybuddy-14days/
 
 | Day | Topic | Status |
 |-----|-------------------------------|--------|
-| Day 01 | AI Agent Fundamentals | ✅ Completed |
-| Day 02 | Coming Soon | ⏳ |
-| Day 03 | Coming Soon | ⏳ |
+| Day 01 | [AI Agent Fundamentals](daily/day-01/day01.md) | ✅ Completed |
+| Day 02 | [First LLM Call](daily/day-02/day02.md) | ✅ Completed |
+| Day 03 | [Open vs. Closed Models](daily/day-03/day03.md) | ✅ Completed |
 | Day 04 | Coming Soon | ⏳ |
 | Day 05 | Coming Soon | ⏳ |
 | Day 06 | Coming Soon | ⏳ |
 | Day 07 | Coming Soon | ⏳ |
 | Day 08 | RAG Implementation | ⏳ |
 | Day 09–14 | AI Agent Development | ⏳ |
+
+---
+
+## Daily LinkedIn post checklist
+
+Include the day and topic, one thing learned, one thing built (a screenshot
+helps), and the repository link. Tag Indian Data Club first, then Codebasics,
+and include `#14DaysOfAIAgents`.
 
 ---
 
@@ -110,6 +123,6 @@ This repository tracks my progress through the **14 Days AI Challenge**. Every d
 
 # ⭐ Connect With Me
 
-**GitHub:** https://github.com/YOUR_USERNAME
+**GitHub:** https://github.com/arifunsari/studybuddy-14days
 
 **LinkedIn:** https://linkedin.com/in/YOUR_PROFILE

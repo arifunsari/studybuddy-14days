@@ -1,3 +1,5 @@
+QUESTION = "What is an AI Agent?"
+
 SYSTEM_PROMPTS = {
     "Patient Teacher": (
         "You are a patient teacher for beginners. Explain concepts simply, "
