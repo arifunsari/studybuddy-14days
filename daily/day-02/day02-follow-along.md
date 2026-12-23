@@ -9,20 +9,20 @@
 2. Install dependencies:
    `pip install -r requirements.txt`
 
-3. Copy `.env.example` to `.env` and add your Groq API key. Groq is the
-   default provider. To use OpenAI, also add `OPENAI_API_KEY`; model names are
-   optional and have defaults in `studybuddy/llm.py`. The current Groq default
-   is `openai/gpt-oss-20b`; override it with an account-available model if needed.
+3. Copy `.env.example` to `.env`. Set `LLM_PROVIDER=groq` and add your Groq API
+   key, or set `LLM_PROVIDER=ollama` to use your local Ollama model. To use the
+   retained OpenAI integration, set `LLM_PROVIDER=openai` and add
+   `OPENAI_API_KEY`. Provider-specific model names are optional.
 
 4. Run the six-case experiment (three prompts x temperatures 0 and 1) with
    Groq:
-   `python test_llm.py`
+   `python daily/day-02/test_llm.py`
 
-   Select OpenAI:
-   `python test_llm.py --provider openai`
+   Override the environment provider for one run:
+   `python daily/day-02/test_llm.py --provider openai`
 
-   Run all twelve cases with both providers (requires both API keys):
-   `python test_llm.py --provider both`
+   Run both Groq and OpenAI (requires both API keys):
+   `python daily/day-02/test_llm.py --provider both`
 
 Edit `SYSTEM_PROMPTS` in `studybuddy/prompts.py` to experiment with prompt
 wording. Temperature changes response variability, not factual accuracy.

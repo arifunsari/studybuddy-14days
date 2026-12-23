@@ -7,7 +7,7 @@
 - [x] Confirmed `.env` is listed in `.gitignore`
 
 ## First LLM call
-- Ran `python test_llm.py` against Groq on 2026-12-22.
+- Ran `python daily/day-02/test_llm.py` against Groq on 2026-12-22.
 - Model: `openai/gpt-oss-20b`.
 - Question used for every case: `What is an AI Agent?`
 - Each response is capped at 512 tokens; excerpts below capture the observed

@@ -54,8 +54,12 @@ studybuddy-14days/
 │
 ├── README.md
 ├── daily/
-│   ├── day01.md
-│   ├── day02.md
+│   ├── day-01/
+│   │   └── day01.md
+│   ├── day-02/
+│   │   └── day02.md
+│   ├── day-03/
+│   │   └── day03.md
 │   └── ...
 │
 ├── data/
