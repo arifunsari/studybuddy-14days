@@ -105,7 +105,7 @@ studybuddy-14days/
 | Day 01 | [AI Agent Fundamentals](daily/day-01/day01.md) | ✅ Completed |
 | Day 02 | [First LLM Call](daily/day-02/day02.md) | ✅ Completed |
 | Day 03 | [Open vs. Closed Models](daily/day-03/day03.md) | ✅ Completed |
-| Day 04 | [Prompt Templates and Your First Chain](daily/day-04/day04.md) | ✅ Code complete; live demo pending |
+| Day 04 | [Prompt Templates and Your First Chain](daily/day-04/day04.md) | ✅ Demo run; review outputs |
 | Day 05 | Coming Soon | ⏳ |
 | Day 06 | Coming Soon | ⏳ |
 | Day 07 | Coming Soon | ⏳ |

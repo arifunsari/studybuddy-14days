@@ -42,9 +42,46 @@ provider to NVIDIA explicitly and runs the three study inputs sequentially.
 
 ## Example Outputs
 
-Pending: no live NVIDIA API demonstration has been run for this Day 04 script.
-The program prints actual model responses when run; it does not use sample or
-fabricated responses.
+The NVIDIA demonstration completed successfully using the model configured in
+the local `.env`. These are the responses printed by the run.
+
+**Embeddings explanation**
+
+> Embeddings are numbers that represent words or objects. They turn text into a
+> format computers can understand.
+>
+> Think of them like a map. Words with similar meanings end up close together
+> on the map. For example, "king" and "queen" are near each other, while
+> "apple" is far away.
+>
+> Computers use these numbers to find patterns, answer questions, or translate
+> languages. It helps them "understand" meaning, not just spelling.
+>
+> **Example:** If you search for "king - man + woman," the computer might give
+> you "queen" because the numbers show the relationship between the words.
+
+**Tokens**
+
+- Tokens are the basic units AI models use to process text.
+- A single word can be one token, or a long word may be split into several smaller parts.
+- Token count determines the AI's context limits, response speed, and API costs.
+
+**Temperature**
+
+- Temperature measures how hot or cold something is based on the average speed of its particles.
+- Faster-moving particles indicate a higher temperature, while slower-moving particles indicate a lower temperature.
+- A thermometer measures temperature in units like `�C` or `�F`; it is different from heat, which is energy transferred due to a temperature difference.
+
+The model interpreted the plain word "temperature" as a physics topic rather
+than an LLM setting. For a future AI-specific run, use a topic such as
+"LLM temperature." The terminal also displayed replacement characters for the
+degree symbols; the script now configures UTF-8 output for subsequent runs.
+
+**Context window**
+
+- A context window is the amount of text an AI can process and remember in a single response.
+- It acts as a short-term memory limit; anything beyond this limit is forgotten.
+- To avoid losing information, keep prompts concise and structure them to fit within the window.
 
 ## Workflow vs Agent
 
@@ -86,4 +123,4 @@ Run the offline tests with:
 - [x] Prompt templates, LCEL composition, and output parsing implemented.
 - [x] Explanation and two-step study chains implemented.
 - [x] Offline unit tests added.
-- [ ] Run the NVIDIA demonstration locally and review the real outputs.
+- [x] Run the NVIDIA demonstration and record its actual outputs.

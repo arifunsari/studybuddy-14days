@@ -10,6 +10,9 @@ from studybuddy.llm import get_llm
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+
     print("=" * 33)
     print("DAY 04 - LANGCHAIN WORKFLOWS")
     print("=" * 33)
