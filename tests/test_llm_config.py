@@ -70,6 +70,8 @@ class GetLlmTests(unittest.TestCase):
             base_url="https://example.test/v1",
             temperature=0.2,
             max_tokens=512,
+            timeout=60,
+            max_retries=0,
             extra_body={"chat_template_kwargs": {"enable_thinking": False}},
         )
         self.assertIs(result, chat_openai.return_value)

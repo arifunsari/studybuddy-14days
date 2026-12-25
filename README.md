@@ -68,7 +68,8 @@ studybuddy-14days/
 ├── .env.example
 ├── studybuddy/
 │   ├── llm.py
-│   └── prompts.py
+│   ├── prompts.py
+│   └── chains.py
 ├── daily/
 │   ├── day-01/
 │   │   └── day01.md
@@ -79,12 +80,18 @@ studybuddy-14days/
 │   ├── day-03/
 │   │   ├── day03.md
 │   │   └── compare.py
-│   └── day-04/ ... day-14/
+│   ├── day-04/
+│   │   ├── day04.md
+│   │   └── day04.py
+│   └── day-05/ ... day-14/
 │
 ├── data/
 │   ├── AI_Basics.pdf
 │   ├── Machine_Learning.pdf
 │   └── ...
+├── tests/
+│   ├── test_llm_config.py
+│   └── test_chains.py
 │
 └── .gitignore
 ```
@@ -98,7 +105,7 @@ studybuddy-14days/
 | Day 01 | [AI Agent Fundamentals](daily/day-01/day01.md) | ✅ Completed |
 | Day 02 | [First LLM Call](daily/day-02/day02.md) | ✅ Completed |
 | Day 03 | [Open vs. Closed Models](daily/day-03/day03.md) | ✅ Completed |
-| Day 04 | Coming Soon | ⏳ |
+| Day 04 | [Prompt Templates and Your First Chain](daily/day-04/day04.md) | ✅ Demo run; review outputs |
 | Day 05 | Coming Soon | ⏳ |
 | Day 06 | Coming Soon | ⏳ |
 | Day 07 | Coming Soon | ⏳ |
