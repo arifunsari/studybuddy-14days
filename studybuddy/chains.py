@@ -1,3 +1,4 @@
+
 from typing import Optional, Tuple
 
 from langchain_core.output_parsers import StrOutputParser
@@ -5,6 +6,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import Runnable, RunnableLambda
 
 from studybuddy.llm import get_llm
+from studybuddy.schemas import FlashcardSet, QuizSet
 
 
 def build_chains(
@@ -57,3 +59,52 @@ def build_chains(
     )
 
     return explain_chain, study_chain
+
+
+def make_flashcards(
+    topic: str,
+    llm: Optional[Runnable] = None,
+) -> FlashcardSet:
+    """Generate and validate exactly five flashcards for a topic."""
+    model = llm if llm is not None else get_llm()
+    structured_model = model.with_structured_output(FlashcardSet)
+
+    prompt = ChatPromptTemplate.from_messages(
+        [
+            (
+                "system",
+                "You are an educational flashcard generator. "
+                "Create exactly five accurate and useful flashcards.",
+            ),
+            ("human", "Create five flashcards about: {topic}"),
+        ]
+    )
+
+    result = (prompt | structured_model).invoke({"topic": topic})
+    return FlashcardSet.model_validate(result)
+
+
+def make_quiz(
+    topic: str,
+    llm: Optional[Runnable] = None,
+) -> QuizSet:
+    """Generate and validate exactly three quiz questions for a topic."""
+    model = llm if llm is not None else get_llm()
+    structured_model = model.with_structured_output(QuizSet)
+
+    prompt = ChatPromptTemplate.from_messages(
+        [
+            (
+                "system",
+                "You are a professional quiz generator. "
+                "Create exactly three questions. "
+                "Every question must have exactly four options. "
+                "The correct_index must be between 0 and 3. "
+                "Ensure the correct answer matches the selected index.",
+            ),
+            ("human", "Create a quiz about: {topic}"),
+        ]
+    )
+
+    result = (prompt | structured_model).invoke({"topic": topic})
+    return QuizSet.model_validate(result)

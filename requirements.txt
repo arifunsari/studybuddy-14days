@@ -3,3 +3,4 @@ langchain-groq
 langchain-openai
 langchain-ollama
 python-dotenv
+pytest
