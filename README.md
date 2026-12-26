@@ -106,8 +106,8 @@ studybuddy-14days/
 | Day 02 | [First LLM Call](daily/day-02/day02.md) | ✅ Completed |
 | Day 03 | [Open vs. Closed Models](daily/day-03/day03.md) | ✅ Completed |
 | Day 04 | [Prompt Templates and Your First Chain](daily/day-04/day04.md) | ✅ Demo run; review outputs |
-| Day 05 | Coming Soon | ⏳ |
-| Day 06 | Coming Soon | ⏳ |
+| Day 05 | [Structured Output: Flashcards and Quizzes](daily/day-05/day05.md) | ✅ Implemented and tested |
+| Day 06 | [A Chatbot That Remembers](daily/day06.md) | ✅ Completed |
 | Day 07 | Coming Soon | ⏳ |
 | Day 08 | RAG Implementation | ⏳ |
 | Day 09–14 | AI Agent Development | ⏳ |
