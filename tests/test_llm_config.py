@@ -41,10 +41,51 @@ class GetLlmTests(unittest.TestCase):
         chat_openai.assert_called_once_with(
             model="test-openai-model",
             api_key="test-openai-key",
-            temperature=1,
+            temperature=None,
             max_tokens=512,
+            timeout=60,
+            max_retries=2,
+            use_responses_api=True,
+            reasoning={"effort": "low"},
         )
         self.assertIs(result, chat_openai.return_value)
+
+    @patch("studybuddy.llm.ChatOpenAI")
+    def test_each_requested_openai_model_uses_responses_api_configuration(self, chat_openai):
+        models = (
+            "gpt-6-luna",
+            "gpt-6.1-terra",
+            "gpt-6.2-sol",
+            "gpt-6.3-astra",
+        )
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-openai-key"}, clear=True):
+            for model in models:
+                get_llm(provider="openai", model=model)
+
+        self.assertEqual(chat_openai.call_count, len(models))
+        for call, model in zip(chat_openai.call_args_list, models):
+            self.assertEqual(call.kwargs["model"], model)
+            self.assertEqual(call.kwargs["api_key"], "test-openai-key")
+            self.assertTrue(call.kwargs["use_responses_api"])
+            self.assertEqual(call.kwargs["reasoning"], {"effort": "low"})
+            self.assertIsNone(call.kwargs["temperature"])
+
+    @patch("studybuddy.llm.ChatOpenAI")
+    def test_openai_defaults_to_gpt_6_luna(self, chat_openai):
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-openai-key"}, clear=True):
+            get_llm(provider="openai")
+
+        self.assertEqual(chat_openai.call_args.kwargs["model"], "gpt-6-luna")
+
+    def test_installed_chatopenai_accepts_responses_configuration(self):
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "test-openai-key"}, clear=True):
+            model = get_llm(provider="openai", model="gpt-6-luna")
+
+        self.assertTrue(model.use_responses_api)
+        self.assertEqual(model.model_name, "gpt-6-luna")
+        self.assertEqual(model.reasoning, {"effort": "low"})
+        self.assertIsNone(model.temperature)
+        self.assertEqual(model.max_tokens, 512)
 
     def test_missing_selected_provider_key_raises(self):
         with patch.dict(os.environ, {}, clear=True):

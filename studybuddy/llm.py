@@ -1,10 +1,11 @@
 import os
+from functools import lru_cache
 from typing import Literal, Optional, Union
 
 from dotenv import load_dotenv
 from langchain_groq import ChatGroq
-from langchain_openai import ChatOpenAI
 from langchain_ollama import ChatOllama
+from langchain_openai import ChatOpenAI
 
 load_dotenv()
 
@@ -44,10 +45,14 @@ def get_llm(
             )
 
         return ChatOpenAI(
-            model=model or os.getenv("OPENAI_MODEL") or "gpt-4o-mini",
+            model=model or os.getenv("OPENAI_MODEL") or "gpt-6-luna",
             api_key=api_key,
-            temperature=temperature,
+            temperature=None,
             max_tokens=512,
+            timeout=60,
+            max_retries=2,
+            use_responses_api=True,
+            reasoning={"effort": "low"},
         )
 
     if selected_provider == "ollama":
@@ -88,3 +93,13 @@ def get_llm(
         f"Unsupported LLM_PROVIDER: {selected_provider!r}. "
         "Choose 'groq', 'ollama', 'openai', or 'nvidia'."
     )
+
+
+@lru_cache(maxsize=16)
+def get_cached_llm(
+    provider: str,
+    model: str,
+    temperature: float = 0.3,
+) -> ChatModel:
+    """Reuse a model only for its exact provider/model/temperature selection."""
+    return get_llm(temperature=temperature, provider=provider, model=model)

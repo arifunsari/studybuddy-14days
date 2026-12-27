@@ -1,3 +1,73 @@
+# StudyBuddy AI v0.1
+
+StudyBuddy AI is a personal learning assistant for AI and machine learning.
+The v0.1 Streamlit app brings the reusable Day 5 and Day 6 capabilities into
+one clean interface with a white, light-gray, and green visual theme.
+
+## Features
+
+- **Chat:** friendly, encouraging conversations with bounded session history.
+- **Explain:** a beginner-friendly topic explanation distilled into three
+  concise revision points by the existing study chain.
+- **Flashcards:** five structured question and answer cards, revealed on demand.
+- **Provider configuration:** uses the existing Groq, OpenAI, NVIDIA, or
+  Ollama settings from the project `.env` file.
+- **Model switching:** choose a configured provider and model in the sidebar; the
+  current selection is applied to Chat, Explain, and Flashcards.
+- **Session token budget:** set `STUDYBUDDY_TOKEN_BUDGET` to enforce a per-session
+  request budget. Provider-reported token usage is counted when available; otherwise
+  conservative request reservations are labeled as estimates.
+
+## Screenshots
+
+No application screenshot is included yet. Add a captured screenshot here when
+one is available, for example `docs/images/studybuddy-home.png`.
+
+## Installation and configuration
+
+Use Python 3.10 or newer, then install the project dependencies:
+
+```bash
+python -m venv .venv
+```
+
+Activate the environment, then run:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Copy `.env.example` to `.env` and set `LLM_PROVIDER` to `groq`, `openai`,
+`nvidia`, or `ollama`. Add the matching API key for hosted providers. Ollama
+must be running locally with the configured model available. Credentials stay
+in the ignored `.env` file and are not shown in the interface. Set
+`STUDYBUDDY_TOKEN_BUDGET` to a positive integer (default `100000`) to configure
+the session usage budget. This budget resets with a new Streamlit session and
+does not represent provider account credits or API quota.
+
+The OpenAI model picker offers `gpt-6-luna`, `gpt-6.1-terra`, `gpt-6.2-sol`, and
+`gpt-6.3-astra`. The existing ChatOpenAI adapter routes these models through the
+Responses API with a supported low reasoning effort and leaves temperature unset.
+`gpt-6-luna` is the default when `OPENAI_MODEL` is empty or unset.
+Groq and NVIDIA choices come from their configured model variables. Ollama
+choices are read from the configured local server's installed model list.
+Providers may still reject a model the account or local service cannot access;
+the app reports authentication, quota, rate limit, access, model, timeout, and
+connectivity failures without showing credentials.
+
+Start the app from the repository root:
+
+```bash
+streamlit run app.py
+```
+
+## Technology stack
+
+Python, Streamlit, LangChain, Pydantic, python-dotenv, and the configured
+Groq, OpenAI, NVIDIA API Catalog, or Ollama chat model.
+
+---
+
 # 📚 StudyBuddy AI – 14 Days Challenge
 
 An AI-powered learning assistant built during the **14 Days AI Agents Challenge**.
