@@ -122,6 +122,7 @@ The knowledge base includes topics such as:
 - Git & GitHub
 - LangChain
 - LangGraph
+- Pydantic
 - NVIDIA API Catalog, Groq / OpenAI APIs, Ollama
 - ChromaDB / FAISS
 - Streamlit
@@ -136,10 +137,14 @@ studybuddy-14days/
 ├── README.md
 ├── requirements.txt
 ├── .env.example
+│
 ├── studybuddy/
+│   ├── __init__.py
 │   ├── llm.py
 │   ├── prompts.py
-│   └── chains.py
+│   ├── chains.py
+│   └── schemas.py
+│
 ├── daily/
 │   ├── day-01/
 │   │   └── day01.md
@@ -153,15 +158,20 @@ studybuddy-14days/
 │   ├── day-04/
 │   │   ├── day04.md
 │   │   └── day04.py
-│   └── day-05/ ... day-14/
+│   ├── day-05/
+│   │   ├── day05.md
+│   │   └── quiz.py
+│   └── day-06/ ... day-14/
 │
 ├── data/
 │   ├── AI_Basics.pdf
 │   ├── Machine_Learning.pdf
 │   └── ...
+│
 ├── tests/
 │   ├── test_llm_config.py
-│   └── test_chains.py
+│   ├── test_chains.py
+│   └── test_schemas.py
 │
 └── .gitignore
 ```
@@ -171,24 +181,17 @@ studybuddy-14days/
 # 📅 Challenge Progress
 
 | Day | Topic | Status |
-|-----|-------------------------------|--------|
+|---|---|---|
 | Day 01 | [AI Agent Fundamentals](daily/day-01/day01.md) | ✅ Completed |
 | Day 02 | [First LLM Call](daily/day-02/day02.md) | ✅ Completed |
 | Day 03 | [Open vs. Closed Models](daily/day-03/day03.md) | ✅ Completed |
 | Day 04 | [Prompt Templates and Your First Chain](daily/day-04/day04.md) | ✅ Demo run; review outputs |
 | Day 05 | [Structured Output: Flashcards and Quizzes](daily/day-05/day05.md) | ✅ Implemented and tested |
 | Day 06 | [A Chatbot That Remembers](daily/day06.md) | ✅ Completed |
-| Day 07 | Coming Soon | ⏳ |
+| Day 07 | [A Stremlit APP](daily/day07.md) | ✅ Completed ⏳ |
 | Day 08 | RAG Implementation | ⏳ |
 | Day 09–14 | AI Agent Development | ⏳ |
 
----
-
-## Daily LinkedIn post checklist
-
-Include the day and topic, one thing learned, one thing built (a screenshot
-helps), and the repository link. Tag Indian Data Club first, then Codebasics,
-and include `#14DaysOfAIAgents`.
 
 ---
 
