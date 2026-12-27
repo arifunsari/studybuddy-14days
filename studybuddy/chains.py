@@ -4,6 +4,7 @@ from typing import Optional, Tuple
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import Runnable, RunnableLambda
+from langchain_core.runnables import RunnableConfig
 
 from studybuddy.llm import get_llm
 from studybuddy.schemas import FlashcardSet, QuizSet
@@ -64,6 +65,8 @@ def build_chains(
 def make_flashcards(
     topic: str,
     llm: Optional[Runnable] = None,
+    *,
+    config: Optional[RunnableConfig] = None,
 ) -> FlashcardSet:
     """Generate and validate exactly five flashcards for a topic."""
     model = llm if llm is not None else get_llm()
@@ -80,7 +83,7 @@ def make_flashcards(
         ]
     )
 
-    result = (prompt | structured_model).invoke({"topic": topic})
+    result = (prompt | structured_model).invoke({"topic": topic}, config=config)
     return FlashcardSet.model_validate(result)
 
 

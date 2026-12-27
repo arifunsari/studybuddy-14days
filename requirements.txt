@@ -4,3 +4,4 @@ langchain-openai
 langchain-ollama
 python-dotenv
 pytest
+streamlit
