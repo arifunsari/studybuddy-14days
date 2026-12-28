@@ -10,10 +10,13 @@ one clean interface with a white, light-gray, and green visual theme.
 - **Explain:** a beginner-friendly topic explanation distilled into three
   concise revision points by the existing study chain.
 - **Flashcards:** five structured question and answer cards, revealed on demand.
+- **Summarise My Notes:** select project PDFs/TXT files, upload PDF/TXT/CSV files
+  (including multiple files), or enter a webpage URL; choose Auto, Stuff, or
+  Map-Reduce summaries with source metadata displayed.
 - **Provider configuration:** uses the existing Groq, OpenAI, NVIDIA, or
   Ollama settings from the project `.env` file.
 - **Model switching:** choose a configured provider and model in the sidebar; the
-  current selection is applied to Chat, Explain, and Flashcards.
+  current selection is applied to Chat, Explain, Flashcards, and summarisation.
 - **Session token budget:** set `STUDYBUDDY_TOKEN_BUDGET` to enforce a per-session
   request budget. Provider-reported token usage is counted when available; otherwise
   conservative request reservations are labeled as estimates.
@@ -22,6 +25,9 @@ one clean interface with a white, light-gray, and green visual theme.
 
 No application screenshot is included yet. Add a captured screenshot here when
 one is available, for example `docs/images/studybuddy-home.png`.
+
+Day 8 document summary screenshot placeholder: add a captured image at
+`docs/images/studybuddy-document-summary.png` when available.
 
 ## Installation and configuration
 
@@ -44,6 +50,11 @@ in the ignored `.env` file and are not shown in the interface. Set
 `STUDYBUDDY_TOKEN_BUDGET` to a positive integer (default `100000`) to configure
 the session usage budget. This budget resets with a new Streamlit session and
 does not represent provider account credits or API quota.
+`STUDYBUDDY_CONTEXT_WINDOW_TOKENS` sets the conservative context budget used by
+Auto and Stuff summarisation (default `4096`). Auto estimates source tokens and
+prompt/output room; if the source will not fit, it selects Map-Reduce. This is a
+conservative character-based estimate because provider tokenizers and context
+limits differ.
 
 The OpenAI model picker offers `gpt-6-luna`, `gpt-6.1-terra`, `gpt-6.2-sol`, and
 `gpt-6.3-astra`. The existing ChatOpenAI adapter routes these models through the
@@ -179,7 +190,7 @@ studybuddy-14days/
 | Day 05 | [Structured Output: Flashcards and Quizzes](daily/day-05/day05.md) | ✅ Implemented and tested |
 | Day 06 | [A Chatbot That Remembers](daily/day06.md) | ✅ Completed |
 | Day 07 | Coming Soon | ⏳ |
-| Day 08 | RAG Implementation | ⏳ |
+| Day 08 | [Load Your Documents and Summarise Them](daily/day-08/day08.md) | Completed |
 | Day 09–14 | AI Agent Development | ⏳ |
 
 ---

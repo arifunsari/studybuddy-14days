@@ -1,0 +1,21 @@
+Linear Regression: Quick Study Notes
+
+Linear regression is a supervised learning method for predicting a numeric
+label from one or more input features. A simple model can be written as
+y_hat = b + w*x. Here, x is a feature, w is its weight, and b is the bias.
+
+Training uses examples with known labels to choose weights and bias that make
+predictions closer to those labels. A loss function measures prediction error.
+Gradient descent can adjust parameters in steps that reduce this loss.
+
+With several features, the model adds a weighted term for each feature. The
+model is useful when a roughly linear relationship is a reasonable starting
+point. It can perform poorly when that assumption does not fit the data or when
+the input data is not representative.
+
+Source for further reading: Google for Developers, Machine Learning Crash
+Course, "Linear regression" (CC BY 4.0):
+https://developers.google.com/machine-learning/crash-course/linear-regression
+
+These notes were written for the StudyBuddy Day 8 sample set. They are an
+original short explanation, not a copied course handout.

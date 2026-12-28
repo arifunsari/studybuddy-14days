@@ -2,6 +2,7 @@ import importlib
 from html import unescape
 from pathlib import Path
 
+from langchain_core.documents import Document
 from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, LLMResult
 from streamlit.testing.v1 import AppTest
@@ -130,3 +131,35 @@ def test_exhausted_session_budget_blocks_chat_request(monkeypatch):
         "Your StudyBuddy token budget has been reached" in item.value
         for item in app.error
     )
+
+
+def test_document_summary_mode_shows_file_metadata_and_method_options(monkeypatch):
+    import studybuddy.loaders as loaders
+    settings = importlib.import_module("studybuddy.model_settings")
+    monkeypatch.setattr(settings, "list_ollama_models", lambda: ["qwen3.5:4b"])
+    monkeypatch.setattr(settings, "missing_provider_setting", lambda _: None)
+    monkeypatch.setattr(
+        loaders,
+        "load_file",
+        lambda path: [
+            Document(
+                page_content="Linear regression predicts a numeric label.",
+                metadata={"source": str(path), "page": 0},
+            )
+        ],
+    )
+
+    app = AppTest.from_file(Path(__file__).resolve().parents[1] / "app.py").run(timeout=30)
+    app.radio[0].set_value("Summarise My Notes").run(timeout=30)
+    app.session_state["summary_source_kind"] = "Project data"
+    app.run(timeout=30)
+
+    assert not app.exception
+    markdown = unescape("\n".join(item.value for item in app.markdown))
+    assert "Understand Your Documents with AI" in markdown
+    assert any(item.label == "Summarise My Document" for item in app.button)
+    assert "Selected document(s):" in markdown
+    assert any(item.label.startswith("Document metadata") for item in app.expander)
+    method_picker = next(item for item in app.selectbox if item.label == "Choose Summarisation Method")
+    assert method_picker.value == "Auto"
+    assert method_picker.options == ["Auto (Recommended)", "Stuff", "Map-Reduce"]

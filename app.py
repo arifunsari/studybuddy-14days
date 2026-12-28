@@ -4,13 +4,22 @@ from __future__ import annotations
 
 import os
 from datetime import datetime
+from pathlib import Path
 
 import streamlit as st
 from langchain_core.messages import AIMessage, HumanMessage
 
-from studybuddy.chains import build_chains, make_flashcards
+from studybuddy.chains import (
+    SummarizationError,
+    build_chains,
+    make_flashcards,
+    select_summary_method,
+    split_documents,
+    summarise_chain,
+)
 from studybuddy.chat import SYSTEM_PROMPT, chat
 from studybuddy.llm import get_cached_llm
+from studybuddy.loaders import document_text, load_file, load_uploaded_file, load_webpage
 from studybuddy.model_settings import (
     OPENAI_MODEL_LABELS,
     PROVIDERS,
@@ -147,6 +156,21 @@ def budget_from_environment() -> int:
     return budget
 
 
+def context_window_from_environment() -> int:
+    raw = os.getenv("STUDYBUDDY_CONTEXT_WINDOW_TOKENS", "4096").strip()
+    try:
+        budget = int(raw)
+    except ValueError as error:
+        raise ValueError(
+            "STUDYBUDDY_CONTEXT_WINDOW_TOKENS must be a whole number of at least 1024."
+        ) from error
+    if budget < 1024:
+        raise ValueError(
+            "STUDYBUDDY_CONTEXT_WINDOW_TOKENS must be a whole number of at least 1024."
+        )
+    return budget
+
+
 def show_provider_error(error: Exception, provider: str, model: str) -> None:
     st.error(provider_error_message(error, provider, model))
 
@@ -194,11 +218,12 @@ with st.sidebar:
     )
     st.radio(
         "Study modes",
-        ("Chat", "Explain", "Flashcards"),
+        ("Chat", "Explain", "Flashcards", "Summarise My Notes"),
         format_func=lambda value: {
             "Chat": "◉  Chat",
             "Explain": "▤  Explain",
             "Flashcards": "▱  Flashcards",
+            "Summarise My Notes": "▣  Summarise My Notes",
         }[value],
         label_visibility="collapsed",
         key="studybuddy_mode",
@@ -400,7 +425,7 @@ with left:
             with st.container(border=True):
                 st.markdown(explanation)
 
-    else:
+    elif st.session_state.studybuddy_mode == "Flashcards":
         section_header("Create revision flashcards")
         topic = st.text_input("Flashcard topic", placeholder="For example: prompt engineering")
         if st.button("Generate Flashcards", type="primary", disabled=not topic.strip()):
@@ -440,6 +465,183 @@ with left:
                 with st.expander(f"{index}. {card.question}"):
                     st.markdown("**Answer**")
                     st.write(card.answer)
+
+    else:
+        st.markdown(
+            '<div class="sb-section-title">Understand Your Documents with AI</div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            '<div class="sb-intro">Upload or select your study materials and let StudyBuddy turn '
+            'lengthy documents into clear, easy-to-understand summaries.</div>',
+            unsafe_allow_html=True,
+        )
+        document_type = st.selectbox(
+            "Select Document Type",
+            ("PDF Document", "Text File (.txt)", "CSV File", "Webpage URL"),
+            key="summary_document_type",
+        )
+        documents = []
+        file_names = []
+        total_size = 0
+        if document_type == "Webpage URL":
+            webpage_url = st.text_input(
+                "Webpage URL", placeholder="https://example.com/article", key="summary_url"
+            ).strip()
+            if webpage_url:
+                try:
+                    from urllib.parse import urlsplit
+
+                    parsed_url = urlsplit(webpage_url)
+                    valid_url = parsed_url.scheme in {"http", "https"} and bool(parsed_url.hostname)
+                except ValueError:
+                    valid_url = False
+                if valid_url:
+                    file_names = [webpage_url]
+                else:
+                    st.warning("Enter a valid URL beginning with http:// or https://.")
+        else:
+            extension = {
+                "PDF Document": "pdf",
+                "Text File (.txt)": "txt",
+                "CSV File": "csv",
+            }[document_type]
+            upload_source = st.radio(
+                "Document source", ("Upload from computer", "Project data"),
+                horizontal=True, key="summary_source_kind",
+            )
+            uploaded_files = []
+            if upload_source == "Upload from computer":
+                uploaded_files = st.file_uploader(
+                    "Upload study document(s)", type=[extension], accept_multiple_files=True,
+                    key="summary_upload",
+                ) or []
+                for uploaded_file in uploaded_files:
+                    name = Path(uploaded_file.name).name
+                    file_names.append(name)
+                    total_size += uploaded_file.size
+                    try:
+                        documents.extend(load_uploaded_file(name, uploaded_file.getvalue()))
+                    except ValueError as error:
+                        st.warning(f"{name}: {error}")
+            elif extension in {"pdf", "txt"}:
+                data_dir = Path(__file__).resolve().parent / "data"
+                existing_files = sorted(
+                    (path for path in data_dir.iterdir()
+                     if path.is_file() and path.suffix.lower() == f".{extension}"),
+                    key=lambda path: path.name.casefold(),
+                ) if data_dir.exists() else []
+                if existing_files:
+                    selected_paths = st.multiselect(
+                        "Choose documents from data/", existing_files,
+                        default=existing_files[:1],
+                        format_func=lambda path: path.name, key="summary_project_files",
+                    )
+                    for selected_path in selected_paths:
+                        file_names.append(selected_path.name)
+                        total_size += selected_path.stat().st_size
+                        documents.extend(load_file(selected_path))
+                else:
+                    st.info(f"No {extension.upper()} documents are available in data/.")
+            else:
+                st.caption("CSV files can be uploaded from your computer.")
+
+        selected_name = ", ".join(file_names) if file_names else None
+        if file_names:
+            st.markdown(f"**Selected document(s):** {', '.join(f'`{name}`' for name in file_names)}")
+            if document_type != "Webpage URL":
+                st.caption(f"Total file size: {total_size:,} bytes")
+        if documents:
+            with st.expander("Document metadata"):
+                st.json([document.metadata for document in documents])
+            source_text = document_text(documents)
+            if source_text:
+                pages = {
+                    (document.metadata.get("source"), document.metadata.get("page"))
+                    for document in documents if document.metadata.get("page") is not None
+                }
+                page_label = f"{len(pages)} pages" if pages else f"{len(documents)} document section(s)"
+                st.caption(f"Extracted {page_label} · {len(split_documents(documents))} content chunk(s)")
+            else:
+                st.warning("The selected document has no extractable text to summarise.")
+        elif file_names and document_type != "Webpage URL":
+            st.warning("No readable text was found in the selected document(s).")
+
+        method = st.selectbox(
+            "Choose Summarisation Method", ("Auto", "Stuff", "Map-Reduce"),
+            format_func=lambda value: {
+                "Auto": "Auto (Recommended)",
+                "Stuff": "Stuff",
+                "Map-Reduce": "Map-Reduce",
+            }[value],
+            key="summary_method",
+        )
+        is_valid_web_url = document_type == "Webpage URL" and bool(selected_name)
+        can_summarise = bool(
+            selected_name and (is_valid_web_url or (documents and document_text(documents)))
+        )
+        if st.button(
+            "Summarise My Document", type="primary", use_container_width=True,
+            disabled=not can_summarise,
+        ):
+            if not selected_model:
+                st.error("Select an available model before summarising your document.")
+            elif setting_error:
+                st.error(setting_error)
+            elif budget_error:
+                st.error(budget_error)
+            else:
+                try:
+                    if is_valid_web_url:
+                        with st.spinner("Loading the webpage..."):
+                            documents = load_webpage(selected_name)
+                    source_text = document_text(documents)
+                    context_budget = context_window_from_environment()
+                    effective_method = select_summary_method(
+                        source_text, method, context_window_tokens=context_budget
+                    )
+                    chunks = split_documents(documents)
+                    estimated_input = estimate_input_tokens(source_text) + 128 * len(chunks)
+                    if effective_method == "Map-Reduce":
+                        estimated_input += 512 * len(chunks)
+                        output_reserve = 1024 * len(chunks)
+                    else:
+                        output_reserve = 512
+                    if can_request(estimated_input + output_reserve, remaining_tokens):
+                        capture = UsageCaptureCallback()
+                        model = get_cached_llm(PROVIDER_IDS[provider_name], selected_model)
+                        with st.spinner("Reading your document and preparing a clear summary..."):
+                            result = summarise_chain(
+                                documents, llm=model, method=method,
+                                context_window_tokens=context_budget,
+                                config={"callbacks": [capture]},
+                            )
+                        st.session_state.last_document_summary = {
+                            "name": selected_name, "method": result.method,
+                            "summary": result.summary, "chunks": result.chunk_count,
+                            "documents": result.document_count,
+                        }
+                        record_successful_request(
+                            usage, capture, provider=PROVIDER_IDS[provider_name],
+                            model=selected_model, mode="Summarise My Notes",
+                            estimated_input=estimated_input, output_reserve=output_reserve,
+                        )
+                        st.session_state.studybuddy_usage = usage
+                        st.rerun()
+                except (ValueError, SummarizationError) as error:
+                    st.error(str(error))
+                except Exception as error:
+                    show_provider_error(error, provider_name, selected_model)
+
+        summary = st.session_state.get("last_document_summary")
+        if summary and summary["name"] == selected_name:
+            with st.container(border=True):
+                st.markdown(f"### Summary: {summary['name']}")
+                st.caption(
+                    f"Method: {summary['method']} · Documents: {summary['documents']} · "
+                    f"Source chunks: {summary['chunks']}"
+                )
+                st.markdown(summary["summary"])
 
 with right:
     with st.container(border=True):

@@ -1,0 +1,51 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 920 >>
+stream
+BT
+/F1 11 Tf
+50 750 Td
+15 TL
+(Linear Regression: Quick Study Guide) Tj T*
+() Tj T*
+(Supervised learning uses examples with known labels.) Tj T*
+(Linear regression predicts a numeric label from features.) Tj T*
+(A one-feature model is y_hat = b + w*x.) Tj T*
+(The weight scales a feature; the bias shifts the prediction.) Tj T*
+(A loss function measures error between predictions and labels.) Tj T*
+(Training adjusts weights and bias to reduce that loss.) Tj T*
+(Gradient descent updates parameters in steps guided by the loss.) Tj T*
+(With several features, each feature gets its own weight.) Tj T*
+(Check whether a linear relationship is a reasonable fit for the data.) Tj T*
+() Tj T*
+(Original StudyBuddy sample guide. Topic reference: Google for Developers,) Tj T*
+(Machine Learning Crash Course, Linear regression \(CC BY 4.0\).) Tj T*
+(developers.google.com/machine-learning/crash-course/linear-regression) Tj T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1282
+%%EOF

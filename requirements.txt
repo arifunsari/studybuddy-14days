@@ -5,3 +5,7 @@ langchain-ollama
 python-dotenv
 pytest
 streamlit
+langchain-community
+langchain-text-splitters
+pypdf
+beautifulsoup4
