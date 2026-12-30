@@ -1,4 +1,4 @@
-"""StudyBuddy AI v0.1 dashboard."""
+"""StudyBuddy AI v0.2 dashboard."""
 
 from __future__ import annotations
 
@@ -30,6 +30,7 @@ from studybuddy.model_settings import (
     models_for_provider,
 )
 from studybuddy.provider_errors import provider_error_message
+from studybuddy.rag import RAGError, ask_question
 from studybuddy.token_usage import (
     UsageCaptureCallback,
     estimate_input_tokens,
@@ -197,6 +198,8 @@ if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
 if "chat_timestamps" not in st.session_state:
     st.session_state.chat_timestamps = []
+if "rag_history" not in st.session_state:
+    st.session_state.rag_history = []
 if "studybuddy_mode" not in st.session_state:
     st.session_state.studybuddy_mode = "Chat"
 
@@ -218,9 +221,10 @@ with st.sidebar:
     )
     st.radio(
         "Study modes",
-        ("Chat", "Explain", "Flashcards", "Summarise My Notes"),
+        ("Chat", "Ask My Notes", "Explain", "Flashcards", "Summarise My Notes"),
         format_func=lambda value: {
             "Chat": "◉  Chat",
+            "Ask My Notes": "📚  Ask My Notes",
             "Explain": "▤  Explain",
             "Flashcards": "▱  Flashcards",
             "Summarise My Notes": "▣  Summarise My Notes",
@@ -274,10 +278,11 @@ with st.sidebar:
     if st.button("Clear Conversation", use_container_width=True):
         st.session_state.chat_history = []
         st.session_state.chat_timestamps = []
+        st.session_state.rag_history = []
         st.rerun()
     st.markdown(
         '<div style="margin-top:1.6rem;padding:.8rem;border-radius:13px;background:#eef9ef">'
-        '<strong>StudyBuddy AI v0.1</strong><br><span class="sb-footer">Built with Python,<br>LangChain &amp; Streamlit</span></div>',
+        '<strong>StudyBuddy AI v0.2</strong><br><span class="sb-footer">Built with Python,<br>LangChain &amp; Streamlit</span></div>',
         unsafe_allow_html=True,
     )
 
@@ -382,6 +387,87 @@ with left:
                     st.rerun()
                 except Exception as error:
                     show_provider_error(error, provider_name, selected_model)
+
+    elif st.session_state.studybuddy_mode == "Ask My Notes":
+        section_header("Ask My Notes 📚")
+        st.markdown(
+            '<div class="sb-intro">Ask questions directly from your indexed study documents. '
+            'StudyBuddy answers strictly from your notes and cites the exact source files and pages.</div>',
+            unsafe_allow_html=True,
+        )
+        rag_history = st.session_state.rag_history
+        if not rag_history:
+            st.markdown(
+                '<div class="sb-welcome"><strong>Grounded RAG Q&amp;A.</strong> '
+                'Ask a question about the files indexed in your StudyBuddy Chroma knowledge base.</div>',
+                unsafe_allow_html=True,
+            )
+        with st.container(border=True):
+            if not rag_history:
+                st.caption("Your grounded Q&A history will appear here with expandable source citations.")
+            for turn in rag_history:
+                with st.chat_message("user", avatar="👤"):
+                    speaker, sent_time = st.columns([5, 1])
+                    speaker.markdown("**You**")
+                    sent_time.caption(turn.get("timestamp", ""))
+                    st.markdown(turn["question"])
+                with st.chat_message("assistant", avatar="🟩"):
+                    st.markdown("**StudyBuddy AI**")
+                    st.markdown(turn["answer"])
+                    sources = turn.get("sources") or []
+                    with st.expander("Sources Used"):
+                        if sources:
+                            for src in sources:
+                                st.markdown(f"- **{src['source']}**  \n  Page: `{src['page']}`")
+                        else:
+                            st.caption("No matching sources were cited for this response.")
+
+        rag_question = st.chat_input(
+            "Ask a question about your indexed notes...",
+            key="rag_question_input",
+        )
+        if rag_question is not None:
+            cleaned_q = rag_question.strip()
+            if not cleaned_q:
+                st.warning("Please enter a question before submitting.")
+            elif not selected_model:
+                st.error("Select an available model before asking your notes.")
+            elif setting_error:
+                st.error(setting_error)
+            elif budget_error:
+                st.error(budget_error)
+            else:
+                estimated_input = estimate_input_tokens(cleaned_q) + 900
+                output_reserve = 512
+                if can_request(estimated_input + output_reserve, remaining_tokens):
+                    capture = UsageCaptureCallback()
+                    try:
+                        model = get_cached_llm(PROVIDER_IDS[provider_name], selected_model)
+                        with st.spinner("Searching your notes and generating a grounded answer..."):
+                            result = ask_question(
+                                cleaned_q,
+                                llm=model,
+                                config={"callbacks": [capture]},
+                            )
+                        st.session_state.rag_history.append(
+                            {
+                                "question": cleaned_q,
+                                "answer": result["answer"],
+                                "sources": result["sources"],
+                                "timestamp": datetime.now().strftime("%I:%M %p"),
+                            }
+                        )
+                        record_successful_request(
+                            usage, capture, provider=PROVIDER_IDS[provider_name],
+                            model=selected_model, mode="Ask My Notes",
+                            estimated_input=estimated_input, output_reserve=output_reserve,
+                        )
+                        st.session_state.studybuddy_usage = usage
+                        st.rerun()
+                    except (RAGError, ValueError) as error:
+                        st.error(str(error))
+                    except Exception as error:
+                        show_provider_error(error, provider_name, selected_model)
 
     elif st.session_state.studybuddy_mode == "Explain":
         section_header("Explain a topic")
@@ -694,6 +780,6 @@ with right:
 
 st.markdown(
     '<div style="text-align:center;color:#626262;font-size:.76rem;margin-top:.8rem">'
-    'StudyBuddy AI v0.1 · Built with Python, LangChain &amp; Streamlit</div>',
+    'StudyBuddy AI v0.2 · Built with Python, LangChain &amp; Streamlit</div>',
     unsafe_allow_html=True,
 )
