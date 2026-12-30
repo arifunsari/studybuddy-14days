@@ -1,0 +1,64 @@
+## Experiment A: chunk-size comparison
+Loaded Documents: 78 (non-empty: 62)
+Page length: median=139.5, max=1283, over 1000 chars=2
+
+chunk_size=300, overlap=60, chunks=96, average=170.7, median=161.5, min=14, max=300
+mid-sentence edges: 55/68
+chunk count with fixed overlap 200: 119
+chunks over the model's 256-token limit (truncated when embedded): 0
+sample (longest) [Machine_Intelligence_at_Google_Scale_Guillaume_Laforge.pdf, page=16]
+  starts: '@glaforge\nMachine Learning tools by Google at your disposal\nUse your own data \nto train models\nMachi'
+  ends:   'achine \nLearning Engine\nTensorFlow\nCloud Video \nIntelligence\nConversational \nInterfaces\nCloud AutoML'
+all chunk lengths: [259, 227, 269, 192, 130, 248, 239, 262, 69, 178, 26, 170, 46, 50, 50, 174, 142, 58, 46, 136, 136, 136, 137, 258, 156, 300, 74, 62, 14, 260, 286, 277, 148, 281, 218, 163, 297, 118, 299, 290, 135, 243, 185, 243, 185, 286, 156, 48, 285, 297, 235, 71, 209, 209, 280, 279, 157, 24, 154, 62, 293, 297, 115, 296, 66, 49, 287, 90, 61, 54, 54, 72, 274, 284, 264, 296, 294, 87, 261, 254, 49, 67, 273, 136, 88, 48, 290, 61, 160, 67, 67, 265, 214, 102, 99, 27]
+
+chunk_size=1000, overlap=200, chunks=64, average=248.1, median=148.0, min=14, max=987
+mid-sentence edges: 3/4
+chunk count with fixed overlap 200: 64
+chunks over the model's 256-token limit (truncated when embedded): 3
+sample (longest) [Machine_Intelligence_at_Google_Scale_Guillaume_Laforge.pdf, page=44]
+  starts: '@glaforge\nNeural machine translation improvements ⚡\nOriginal Spanish Text\nEl señor Dursley era el di'
+  ends:   'hbors \nNeural Machine Translation\nMr. Dursley was the director of a \ncompany called Grunnings, which'
+all chunk lengths: [953, 324, 764, 178, 26, 170, 46, 50, 50, 174, 142, 58, 46, 136, 136, 136, 137, 415, 322, 62, 14, 851, 579, 366, 656, 429, 429, 443, 48, 285, 482, 71, 209, 209, 680, 24, 154, 62, 601, 328, 49, 330, 61, 54, 54, 72, 987, 488, 87, 261, 254, 49, 67, 356, 88, 48, 353, 160, 67, 67, 452, 102, 99, 27]
+
+chunk_size=2000, overlap=400, chunks=62, average=249.9, median=139.5, min=14, max=1283
+mid-sentence edges: 0/0
+chunk count with fixed overlap 200: 62
+chunks over the model's 256-token limit (truncated when embedded): 3
+sample (longest) [Machine_Intelligence_at_Google_Scale_Guillaume_Laforge.pdf, page=44]
+  starts: '@glaforge\nNeural machine translation improvements ⚡\nOriginal Spanish Text\nEl señor Dursley era el di'
+  ends:   'ful, \nsince she spent most of the time \nstretching it over the garden fence \nto spy on her neighbors'
+all chunk lengths: [1085, 764, 178, 26, 170, 46, 50, 50, 174, 142, 58, 46, 136, 136, 136, 137, 415, 322, 62, 14, 851, 579, 366, 656, 429, 429, 443, 48, 285, 482, 71, 209, 209, 680, 24, 154, 62, 601, 328, 49, 330, 61, 54, 54, 72, 1283, 87, 261, 254, 49, 67, 356, 88, 48, 353, 160, 67, 67, 452, 102, 99, 27]
+
+Token-limit check (overlap = 20% of size):
+size=500: chunks=72, max tokens=196, over 256=0
+size=600: chunks=70, max tokens=253, over 256=0
+size=700: chunks=67, max tokens=284, over 256=1
+size=800: chunks=65, max tokens=284, over 256=1
+
+## Experiment B/C: local embeddings and cosine similarity
+Sentences: 6
+Model: sentence-transformers/all-MiniLM-L6-v2
+Embedding dimensions: 384
+Vector 1 preview (first 8 values): [-0.02082, 0.01736, 0.07237, 0.01025, 0.03115, -0.01434, -0.02063, -0.08308]
+
+| Pair | Similarity | Sentence A | Sentence B |
+|---|---:|---|---|
+| 1-2 | 0.5623 | Machine learning allows computers to learn from data. | Neural networks are used in deep learning. |
+| 1-3 | 0.5918 | Machine learning allows computers to learn from data. | AI models can identify patterns in datasets. |
+| 1-4 | 0.1243 | Machine learning allows computers to learn from data. | Cricket is a popular sport. |
+| 1-5 | 0.0839 | Machine learning allows computers to learn from data. | Cooking requires combining ingredients. |
+| 1-6 | 0.2271 | Machine learning allows computers to learn from data. | The solar system contains planets. |
+| 2-3 | 0.4496 | Neural networks are used in deep learning. | AI models can identify patterns in datasets. |
+| 2-4 | 0.0222 | Neural networks are used in deep learning. | Cricket is a popular sport. |
+| 2-5 | 0.0807 | Neural networks are used in deep learning. | Cooking requires combining ingredients. |
+| 2-6 | 0.1311 | Neural networks are used in deep learning. | The solar system contains planets. |
+| 3-4 | 0.0956 | AI models can identify patterns in datasets. | Cricket is a popular sport. |
+| 3-5 | 0.0433 | AI models can identify patterns in datasets. | Cooking requires combining ingredients. |
+| 3-6 | 0.1331 | AI models can identify patterns in datasets. | The solar system contains planets. |
+| 4-5 | 0.0212 | Cricket is a popular sport. | Cooking requires combining ingredients. |
+| 4-6 | 0.1368 | Cricket is a popular sport. | The solar system contains planets. |
+| 5-6 | 0.0081 | Cooking requires combining ingredients. | The solar system contains planets. |
+
+Mean AI/ML pair similarity: 0.5346
+Mean AI/ML to other-topic similarity: 0.1046
+Mean other-topic pair similarity: 0.0554

@@ -20,6 +20,8 @@ one clean interface with a white, light-gray, and green visual theme.
 - **Session token budget:** set `STUDYBUDDY_TOKEN_BUDGET` to enforce a per-session
   request budget. Provider-reported token usage is counted when available; otherwise
   conservative request reservations are labeled as estimates.
+- **Knowledge-base preparation:** split loaded documents with metadata intact and
+  create local Sentence Transformers embeddings for semantic similarity experiments.
 
 ## Screenshots
 
@@ -74,8 +76,8 @@ streamlit run app.py
 
 ## Technology stack
 
-Python, Streamlit, LangChain, Pydantic, python-dotenv, and the configured
-Groq, OpenAI, NVIDIA API Catalog, or Ollama chat model.
+Python, Streamlit, LangChain, Pydantic, Sentence Transformers, NumPy,
+python-dotenv, and the configured Groq, OpenAI, NVIDIA API Catalog, or Ollama chat model.
 
 ---
 
@@ -191,7 +193,8 @@ studybuddy-14days/
 | Day 06 | [A Chatbot That Remembers](daily/day06.md) | ✅ Completed |
 | Day 07 | Coming Soon | ⏳ |
 | Day 08 | [Load Your Documents and Summarise Them](daily/day-08/day08.md) | Completed |
-| Day 09–14 | AI Agent Development | ⏳ |
+| Day 09 | [Text Splitting and Embeddings](daily/day09.md) | Completed |
+| Day 10–14 | AI Agent Development | ⏳ |
 
 ---
 

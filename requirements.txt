@@ -9,3 +9,7 @@ langchain-community
 langchain-text-splitters
 pypdf
 beautifulsoup4
+langchain-huggingface
+sentence-transformers
+numpy
+langchain-chroma
